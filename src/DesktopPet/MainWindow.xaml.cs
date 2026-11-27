@@ -24,6 +24,9 @@ public partial class MainWindow : Window
     readonly BubbleWindow _bubble = new();
     MenuItem _walkItem = null!;
     MenuItem? _talkItem;
+    MenuItem _demoItem = null!;
+    readonly DemoBrain _demoBrain = new();
+    GeminiBrain? _geminiBrain;
 
     /// <summary>Device pixels per DIP. Sizes are divided by this so 1 art pixel = exactly `scale` screen pixels.</summary>
     double _dpi = 1;
@@ -43,7 +46,7 @@ public partial class MainWindow : Window
     {
         if (!LoadSkin()) { Close(); return; }
         _animator = new SpriteAnimator(Sprite, _skin, _atlas);
-        _pet = new PetController(new GeminiBrain(_skin.Persona), _bubble);
+        _pet = new PetController(CreateStartupBrain(), _bubble);
         _pet.StateChanged += OnStateChanged;
         _animator.Play(PetState.Idle);
 
@@ -58,6 +61,7 @@ public partial class MainWindow : Window
         {
             _hotkey.Dispose();
             _pet.Dispose();
+            _geminiBrain?.Dispose();
             _bubble.Close();
         };
 
@@ -135,6 +139,34 @@ public partial class MainWindow : Window
         _bubble.HideLater();
     }
 
+    // ---------- Brains ----------
+
+    /// <summary>PET_BRAIN = gemini (default) or demo. Falls back to demo when GEMINI_API_KEY is missing.</summary>
+    IPetBrain CreateStartupBrain()
+    {
+        var choice = Environment.GetEnvironmentVariable("PET_BRAIN")?.Trim().ToLowerInvariant();
+        if (choice == "demo") return _demoBrain;
+        if (!GeminiBrain.HasApiKey)
+        {
+            Log.Write("GEMINI_API_KEY is missing: starting in Demo mode.");
+            return _demoBrain;
+        }
+        return Gemini();
+    }
+
+    GeminiBrain Gemini() => _geminiBrain ??= new GeminiBrain(_skin.Persona);
+
+    void SetDemoMode(bool on)
+    {
+        _pet.Brain = on ? _demoBrain : Gemini();
+        _demoItem.IsChecked = on;
+        if (!on && !GeminiBrain.HasApiKey)
+        {
+            _bubble.ShowMessage("Heads up: there's no GEMINI_API_KEY yet, so I can only answer in Demo mode!");
+            _bubble.HideLater();
+        }
+    }
+
     // ---------- Menu ----------
 
     void BuildMenu()
@@ -145,9 +177,13 @@ public partial class MainWindow : Window
         talk.Click += (_, _) => _pet.ToggleTalk();
         menu.Items.Add(talk);
 
+        _demoItem = new MenuItem { Header = "Demo mode", IsCheckable = true, IsChecked = _pet.Brain is DemoBrain };
+        _demoItem.Click += (_, _) => SetDemoMode(_demoItem.IsChecked);
+
         _walkItem = new MenuItem { Header = "Allow walking", IsCheckable = true, IsChecked = true };
         _walkItem.Click += (_, _) => { if (!_walkItem.IsChecked && _pet.State == PetState.Walking) _pet.SetState(PetState.Idle); };
         menu.Items.Add(_walkItem);
+        menu.Items.Add(_demoItem);
 
         var hello = new MenuItem { Header = "Say hi" };
         hello.Click += (_, _) => { _bubble.ShowMessage("Hi hi! I'm Tokai Teio, the invincible Teio! Press Ctrl+Alt+Space and talk to me!"); _bubble.HideLater(); };

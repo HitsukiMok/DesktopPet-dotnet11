@@ -150,6 +150,5 @@ public sealed class PetController : IDisposable
         _askCts?.Cancel();
         _recorder.Dispose();
         _speaker.Dispose();
-        (Brain as IDisposable)?.Dispose();
     }
 }
