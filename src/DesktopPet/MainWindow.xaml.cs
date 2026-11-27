@@ -3,13 +3,16 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using DesktopPet.AI;
+using DesktopPet.Input;
 using DesktopPet.Sprites;
 
 namespace DesktopPet;
 
 public partial class MainWindow : Window
 {
-    readonly PetController _pet = new();
+    readonly HotkeyManager _hotkey = new();
+    PetController _pet = null!;
     readonly Random _rng = new();
     readonly DispatcherTimer _walkScheduler = new();
     readonly DispatcherTimer _walkTimer = new(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(16) };
@@ -20,6 +23,7 @@ public partial class MainWindow : Window
 
     readonly BubbleWindow _bubble = new();
     MenuItem _walkItem = null!;
+    MenuItem? _talkItem;
 
     /// <summary>Device pixels per DIP. Sizes are divided by this so 1 art pixel = exactly `scale` screen pixels.</summary>
     double _dpi = 1;
@@ -39,6 +43,7 @@ public partial class MainWindow : Window
     {
         if (!LoadSkin()) { Close(); return; }
         _animator = new SpriteAnimator(Sprite, _skin, _atlas);
+        _pet = new PetController(new GeminiBrain(_skin.Persona), _bubble);
         _pet.StateChanged += OnStateChanged;
         _animator.Play(PetState.Idle);
 
@@ -49,9 +54,17 @@ public partial class MainWindow : Window
         _bubble.Configure(_skin, _dpi);
         LocationChanged += (_, _) => UpdateBubbleAnchor();
         UpdateBubbleAnchor();
-        Closed += (_, _) => _bubble.Close();
+        Closed += (_, _) =>
+        {
+            _hotkey.Dispose();
+            _pet.Dispose();
+            _bubble.Close();
+        };
+
+        _hotkey.Pressed += () => _pet.ToggleTalk();
 
         BuildMenu();
+        RegisterHotkey();
         MouseLeftButtonDown += OnMouseLeftButtonDown;
 
         _walkTimer.Tick += (_, _) => WalkStep();
@@ -108,11 +121,29 @@ public partial class MainWindow : Window
         _animator.Play(state);
     }
 
+    /// <summary>Ctrl+Alt+Space, or Ctrl+Alt+Shift+Space if another app already owns it.</summary>
+    void RegisterHotkey()
+    {
+        const uint ctrlAlt = HotkeyManager.MOD_CONTROL | HotkeyManager.MOD_ALT;
+        if (_hotkey.Register(this, ctrlAlt)) return;
+
+        var fallback = _hotkey.Register(this, ctrlAlt | HotkeyManager.MOD_SHIFT);
+        if (fallback && _talkItem != null) _talkItem.InputGestureText = "Ctrl+Alt+Shift+Space";
+        _bubble.ShowMessage(fallback
+            ? "Ctrl+Alt+Space is taken by another app, so use Ctrl+Alt+Shift+Space to talk to me!"
+            : "My hotkey is taken by another app. Click me or use the Talk menu instead!");
+        _bubble.HideLater();
+    }
+
     // ---------- Menu ----------
 
     void BuildMenu()
     {
         var menu = new ContextMenu();
+
+        var talk = _talkItem = new MenuItem { Header = "Talk", InputGestureText = "Ctrl+Alt+Space" };
+        talk.Click += (_, _) => _pet.ToggleTalk();
+        menu.Items.Add(talk);
 
         _walkItem = new MenuItem { Header = "Allow walking", IsCheckable = true, IsChecked = true };
         _walkItem.Click += (_, _) => { if (!_walkItem.IsChecked && _pet.State == PetState.Walking) _pet.SetState(PetState.Idle); };
@@ -139,8 +170,13 @@ public partial class MainWindow : Window
     void OnMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         if (_pet.State == PetState.Walking) _pet.SetState(PetState.Idle);
+        var before = new Point(Left, Top);
         try { DragMove(); } catch (InvalidOperationException) { }
+
+        // A press without movement is a click: toggle talking.
+        var moved = Math.Abs(Left - before.X) + Math.Abs(Top - before.Y) > 3;
         SnapToTaskbar();
+        if (!moved) _pet.ToggleTalk();
     }
 
     // ---------- Walking ----------
