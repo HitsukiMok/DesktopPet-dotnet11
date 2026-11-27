@@ -20,6 +20,9 @@ public sealed class SparrowAtlas
     public int FrameWidth { get; private set; } = 64;
     public int FrameHeight { get; private set; } = 64;
 
+    /// <summary>Topmost drawn row across all frames (roughly the top of her head), in art pixels.</summary>
+    public int ContentTop { get; private set; } = int.MaxValue;
+
     public static SparrowAtlas Load(string xmlPath)
     {
         var root = XDocument.Load(xmlPath).Root ?? throw new InvalidDataException("Empty atlas");
@@ -52,6 +55,7 @@ public sealed class SparrowAtlas
             bmp.Freeze();
             atlas._frames[(string?)st.Attribute("name") ?? ""] = bmp;
             if (first) { atlas.FrameWidth = fw; atlas.FrameHeight = fh; first = false; }
+            atlas.ContentTop = Math.Min(atlas.ContentTop, Math.Max(0, -fy));
         }
         return atlas;
     }

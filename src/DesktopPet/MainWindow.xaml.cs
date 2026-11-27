@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -18,6 +18,7 @@ public partial class MainWindow : Window
     SparrowAtlas _atlas = null!;
     SpriteAnimator _animator = null!;
 
+    readonly BubbleWindow _bubble = new();
     MenuItem _walkItem = null!;
 
     /// <summary>Device pixels per DIP. Sizes are divided by this so 1 art pixel = exactly `scale` screen pixels.</summary>
@@ -44,6 +45,11 @@ public partial class MainWindow : Window
         var wa = SystemParameters.WorkArea;
         Left = Snap(wa.Right - Width);
         SnapToTaskbar();
+
+        _bubble.Configure(_skin, _dpi);
+        LocationChanged += (_, _) => UpdateBubbleAnchor();
+        UpdateBubbleAnchor();
+        Closed += (_, _) => _bubble.Close();
 
         BuildMenu();
         MouseLeftButtonDown += OnMouseLeftButtonDown;
@@ -85,6 +91,15 @@ public partial class MainWindow : Window
         Left = center - Width / 2;
         Top = bottom - Height;
         SnapToTaskbar();
+        try { _bubble.Configure(_skin, _dpi); } catch (Exception) { /* keep the old bubble art */ }
+        UpdateBubbleAnchor();
+    }
+
+    /// <summary>Point the bubble tail at the top of her head.</summary>
+    void UpdateBubbleAnchor()
+    {
+        var headTop = Math.Max(0, _atlas.ContentTop) * Math.Max(1, _skin.Scale) / _dpi;
+        _bubble.SetAnchor(new Point(Left + Width / 2, Top + headTop));
     }
 
     void OnStateChanged(PetState state)
@@ -102,6 +117,10 @@ public partial class MainWindow : Window
         _walkItem = new MenuItem { Header = "Allow walking", IsCheckable = true, IsChecked = true };
         _walkItem.Click += (_, _) => { if (!_walkItem.IsChecked && _pet.State == PetState.Walking) _pet.SetState(PetState.Idle); };
         menu.Items.Add(_walkItem);
+
+        var hello = new MenuItem { Header = "Say hi" };
+        hello.Click += (_, _) => { _bubble.ShowMessage("Hi hi! I'm Tokai Teio, the invincible Teio! Press Ctrl+Alt+Space and talk to me!"); _bubble.HideLater(); };
+        menu.Items.Add(hello);
 
         var reload = new MenuItem { Header = "Reload skin" };
         reload.Click += (_, _) => ReloadSkin();
