@@ -216,7 +216,7 @@ A small image (Teio's is 8 × 8) of the pointer. It is drawn under the bubble, *
 
 - **Name the character** and give 2–3 personality traits.
 - **Keep answers short:** "1 to 3 short sentences". Long replies make huge bubbles and long speeches.
-- **Make them speakable:** "no markdown, emojis or lists". TTS reads symbols out literally.
+- **Make them speakable:** "no markdown, emojis or lists". They look odd in a small pixel bubble.
 - Add catchphrases or speech quirks if you like, but stay helpful.
 
 ```text
@@ -304,7 +304,7 @@ IPetBrain CreateStartupBrain()
 }
 ```
 
-Then run with `$env:PET_BRAIN="echo"`. `PetController` only ever talks to `IPetBrain`, so nothing else needs to change: animations, bubble, TTS and error handling all work as they are.
+Then run with `$env:PET_BRAIN="echo"`. `PetController` only ever talks to `IPetBrain`, so nothing else needs to change: animations, bubble, dialogue blips and error handling all work as they are.
 
 ### Ideas
 

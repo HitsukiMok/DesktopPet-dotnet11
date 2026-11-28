@@ -36,8 +36,8 @@ flowchart LR
 
     subgraph Background
         AR[AudioRecorder<br/>NAudio WaveIn]
-        SP[Speaker<br/>System.Speech]
-        BR[IPetBrain<br/>GeminiBrain / DemoBrain]
+        VO[Voice<br/>NAudio WaveOut blips]
+        BR[IPetBrain<br/>Gemini / CliAgent / Demo]
     end
 
     subgraph Skin["skins/teio"]
@@ -53,9 +53,9 @@ flowchart LR
     MW --> SA
     PC --> AR
     PC --> BR
-    PC --> SP
-    SP -- SpeakStarted / SpeakCompleted --> PC
     PC --> BW
+    BW -- CharTyped / TypingFinished --> PC
+    PC --> VO
     PJ --> MW
     SX --> SA
     BP --> BW
@@ -67,7 +67,7 @@ Responsibilities are split like this:
 | Component | Owns | Does not know about |
 |---|---|---|
 | `MainWindow` | Pet window, menu, drag, walking, hotkey registration, choosing the brain | Audio, HTTP |
-| `PetController` | Voice state machine, recorder, speaker, the active brain | Gemini (only sees `IPetBrain`), sprites |
+| `PetController` | Voice state machine, recorder, dialogue voice, the active brain | Gemini (only sees `IPetBrain`), sprites |
 | `SpriteAnimator` | Which frame is on screen, per-animation fps | States other than as an animation key |
 | `BubbleWindow` | Bubble art, text layout, typewriter, fade | Why it is showing text |
 | `IPetBrain` implementations | Turning input into a `PetReply`, their own history | UI |
@@ -89,16 +89,18 @@ src/DesktopPet/
 │   └── SpriteAnimator.cs    Play(state), Facing, DispatcherTimer, AnimationCompleted
 ├── Audio/
 │   ├── AudioRecorder.cs     16 kHz / 16-bit / mono WAV into a MemoryStream
-│   └── Speaker.cs           TTS off the UI thread, SpeakStarted / SpeakCompleted
+│   ├── SpeechToText.cs      Offline System.Speech dictation (for text-only brains)
+│   └── Voice.cs             Undertale-style blip per typed letter, volume
 ├── AI/
 │   ├── IPetBrain.cs         IPetBrain + PetReply
 │   ├── GeminiBrain.cs       Gemini generateContent client
+│   ├── CliAgentBrain.cs     Claude Code / OpenCode CLI, one turn per question
 │   └── DemoBrain.cs         Offline canned replies
 └── Input/
     └── HotkeyManager.cs     RegisterHotKey P/Invoke + WM_HOTKEY hook
 ```
 
-Packages: `NAudio` (recording) and `System.Speech` (TTS). Everything else is the .NET 11 base library (`HttpClient`, `System.Text.Json`, WPF).
+Packages: `NAudio` (recording and blip playback) and `System.Speech` (offline speech-to-text for CLI brains). Everything else is the .NET 11 base library (`HttpClient`, `System.Text.Json`, WPF).
 
 ---
 
@@ -141,6 +143,7 @@ Because of this, `dotnet run` finds the repo's `Assets/skins/teio` from `bin/Deb
 | `PET_BRAIN` | `GEMINI_API_KEY` | Brain at startup |
 |---|---|---|
 | `demo` | any | `DemoBrain` |
+| `claude` / `opencode` | any | `CliAgentBrain` |
 | `gemini` / unset | set | `GeminiBrain` |
 | `gemini` / unset | missing | `DemoBrain` (logged) |
 
@@ -163,8 +166,8 @@ stateDiagram-v2
     Listening --> Idle: no microphone
     Listening --> Thinking: toggle (recording ≥ 0.5 s)
     Thinking --> Talking: brain reply (or friendly error)
-    Talking --> Idle: SpeakCompleted
-    Talking --> Listening: toggle (interrupts speech)
+    Talking --> Idle: TypingFinished
+    Talking --> Listening: toggle (cuts the line off)
 ```
 
 "Toggle" means the hotkey, a click on Teio, or the **Talk** menu item. A toggle while `Thinking` is ignored.
@@ -192,7 +195,7 @@ sequenceDiagram
     participant AR as AudioRecorder
     participant BW as BubbleWindow
     participant BR as IPetBrain
-    participant SP as Speaker
+    participant VO as Voice
 
     User->>PC: toggle
     PC->>BW: Dismiss()
@@ -209,10 +212,12 @@ sequenceDiagram
         PC->>BR: AskAsync(wav, null, ct)
         BR-->>PC: PetReply(heard, text, isError)
         PC->>PC: State = Talking
-        PC->>SP: Speak(text)
-        SP-->>PC: SpeakStarted
-        PC->>BW: ShowMessage(text) (typewriter starts with the voice)
-        SP-->>PC: SpeakCompleted
+        PC->>BW: ShowMessage(text)
+        loop each typed character
+            BW-->>PC: CharTyped(c)
+            PC->>VO: OnChar(c) (blip on letters/digits)
+        end
+        BW-->>PC: TypingFinished
         PC->>PC: State = Idle
         PC->>BW: HideLater() (3 s, then 300 ms fade)
     end
@@ -225,12 +230,25 @@ sequenceDiagram
 - Duration = recorded bytes / 32 000. Anything under 0.5 s is never sent to the brain.
 - `Start()` throws `InvalidOperationException` when there is no input device or it can't be opened. The controller turns that into a "microphone" bubble message.
 
-### Speech (`Speaker`)
+### Dialogue voice (`Voice`)
 
-- The `SpeechSynthesizer` is created once on a background task. The first enabled **female** voice is picked, English voices first. `Rate = 1` (slightly faster than default).
-- `Speak(text)` runs on the thread pool: it cancels any current speech, raises `SpeakStarted`, waits for that prompt's `SpeakCompleted`, then raises `SpeakCompleted`.
-- Both events are marshalled to the UI dispatcher and carry a generation number. Events from a speech that was replaced or stopped are dropped, so an interrupted line can never flip the state back to Idle.
-- If TTS is unavailable, `Speaker` still raises both events, with a silent delay of `length / 15` seconds (clamped to 1.5–12 s), so the bubble and animation keep working.
+The pet uses no TTS. It works the way Undertale dialogue does: every letter or digit the typewriter reveals plays one short blip (`Assets/Sounds/blip.wav`), and spaces and punctuation stay silent.
+
+- **Playback.** The blip is decoded once into a `float[]`. One `WaveOut` (30 ms × 2 buffers) plays a `MixingSampleProvider` with `ReadFully = true`, wrapped in a `VolumeSampleProvider`, so a blip is just `AddMixerInput` with no device churn.
+- **Blip spacing.** Blips are at least 55 ms apart, so fast text doesn't turn into a buzz.
+- **Rhythm.** The typewriter holds for 8 ticks after `. ! ?` and for 4 after `, ; :` when a space follows.
+- **End of talking.** Talking ends on `BubbleWindow.TypingFinished`. It fires when the text is fully typed, or when the bubble is clicked away mid-line.
+- **Volume.** The right-click menu offers Mute and 25–100 %. The setting is saved in `%LOCALAPPDATA%\DesktopPet\volume.txt`.
+- **No sound available.** With no blip file or no output device, this is logged and she talks silently.
+
+### Local agent brain (`CliAgentBrain`)
+
+- **Speech-to-text.** Claude Code and OpenCode take text only, so the WAV first goes through `SpeechToText`: System.Speech `DictationGrammar`, en-US, fully offline.
+- **Launch.** It runs `claude -p <prompt>` or `opencode run <prompt>` through `ArgumentList`, with no shell, so spoken text is never re-parsed. npm only installs an `opencode.cmd` shim; the pet starts the real `.exe` that shim points to instead of going through `cmd.exe`.
+- **Session.** The working folder is `%LOCALAPPDATA%\DesktopPet\agent`. After the first answer `--continue` is added, so follow-ups resume only the pet's own session.
+- **Prompt and output.** The persona and a "1–3 short sentences, plain text" instruction are prepended to every prompt. ANSI codes and OpenCode's `> agent · model` header line are stripped from the output.
+- **Failures.** There's a 120 s timeout, and the process tree is killed on timeout or cancel. An agent that isn't found, exits non-zero or prints nothing turns into an in-character error line, with the details in the log.
+- **Permissions.** The agents keep their normal permission settings and nothing skips approvals. In `-p` mode, any tool that needs approval is simply denied.
 
 ---
 
@@ -409,7 +427,8 @@ If another application already owns Ctrl+Alt+Space, registration fails (Win32 er
 | Windows, timers, state changes, bubble | UI dispatcher |
 | Microphone callbacks (`DataAvailable`) | NAudio's capture thread (writes to the in-memory WAV only) |
 | HTTP call to Gemini | async I/O, continuation back on the UI thread |
-| TTS synthesis and playback | thread pool; events marshalled back with `Dispatcher.BeginInvoke` |
+| Blip mixing and playback | NAudio `WaveOut` callback (only reads the mixer) |
+| Speech-to-text, agent CLI process | thread pool / async process I/O; continuation back on the UI thread |
 | Log file writes | caller's thread, serialized with a lock |
 
 All state changes happen on the UI thread, so `PetController` needs no locks.

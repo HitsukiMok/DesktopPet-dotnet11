@@ -27,7 +27,8 @@ The full user guide for **Desktop Pet with dotnet 11**. For a quick start, see t
 | Windows 10 or 11 | WPF, the global hotkey and System.Speech are Windows-only |
 | [.NET 11 SDK](https://dotnet.microsoft.com/download) | Check with `dotnet --list-sdks` (it should list `11.x`) |
 | Microphone | Any input device set as the Windows default |
-| Speakers / headphones | For the voice |
+| Speakers / headphones | For the dialogue blips |
+| `Assets/Sounds/blip.wav` | Optional. The blip played per letter (not in the repo). Without it she talks silently. |
 | Gemini API key | Optional. Without one, the app runs in [Demo mode](#8-demo-mode). |
 | A skin folder | `sheet.png`, `sheet.xml`, `pet.json` and the bubble art. See [Creating your own pet](CREATING-YOUR-OWN-PET.md). |
 
@@ -104,8 +105,8 @@ To quit, right-click → **Exit**.
 | 1 | Press **Ctrl+Alt+Space** (or click her, or **Talk** in the menu) | Plays the *listening* animation and records the microphone |
 | 2 | Speak your question | Keeps listening |
 | 3 | Press **Ctrl+Alt+Space** again | Switches to *thinking* and shows `...` in the bubble |
-| 4 | Wait (usually 1–5 s) | Answers **out loud** while the bubble types out the same text |
-| 5 | Done | Goes back to idle. The bubble fades out 3 s after she stops talking. |
+| 4 | Wait (Gemini 1–5 s, Claude Code ~6 s, OpenCode longer) | Types the answer into the bubble with a blip per letter |
+| 5 | Done | Goes back to idle. The bubble fades out 3 s after the text is typed. |
 
 Tips:
 
@@ -142,7 +143,8 @@ Use **Ctrl+Alt+Shift+Space** instead. The **Talk** menu item shows which hotkey 
 | **Talk** | Starts or stops recording, like the hotkey. Shows the active shortcut. |
 | **Say hi** | Shows a test line in the bubble (handy for checking the font and layout) |
 | **Allow walking** | Enables or disables wandering (on by default) |
-| **Demo mode** | Switches between the offline demo brain and Gemini |
+| **Demo mode** | Switches between the offline demo brain and the main brain (`PET_BRAIN`) |
+| **Volume** | Mute, 25, 50, 75 or 100 % for the dialogue blips. Remembered between runs. |
 | **Reload skin** | Re-reads `pet.json`, `sheet.xml`/`sheet.png` and the bubble art without restarting |
 | **Exit** | Closes the app |
 
@@ -172,7 +174,7 @@ All settings are optional environment variables:
 |---|---|---|
 | `GEMINI_API_KEY` | (none) | `setx GEMINI_API_KEY "..."` |
 | `GEMINI_MODEL` | `gemini-2.5-flash` | `setx GEMINI_MODEL "gemini-2.5-flash-lite"` |
-| `PET_BRAIN` | `gemini` | `gemini` or `demo` |
+| `PET_BRAIN` | `gemini` | `gemini`, `claude`, `opencode` or `demo` |
 | `PET_SKIN` | `teio` | Folder name under `skins/` or `Assets/skins/` |
 
 For one session only (PowerShell):
@@ -181,6 +183,14 @@ For one session only (PowerShell):
 $env:PET_BRAIN = "demo"
 dotnet run --project src/DesktopPet
 ```
+
+### Using your local agent (Claude Code or OpenCode)
+
+```powershell
+setx PET_BRAIN claude      # or: setx PET_BRAIN opencode
+```
+
+Restart the app. Your speech is turned into text **offline** by Windows speech recognition (English only, less accurate than Gemini; names often get misheard), then sent to `claude -p` / `opencode run` in `%LOCALAPPDATA%\DesktopPet\agent`. Follow-ups continue the same session. The CLI must be on `PATH` and already logged in. It runs with its normal permissions: nothing is auto-approved.
 
 The pet's personality is the `persona` text in `pet.json`. Edit it to change how she talks, then restart the app (the persona is read when the Gemini brain is created).
 
@@ -200,11 +210,11 @@ With no `.ttf` there, the bubble falls back to Consolas.
 
 ## 11. Changing the voice
 
-The pet uses the Windows built-in speech voices and picks the first **female** voice it finds, preferring English ones.
+Undertale-style: each letter typed in the bubble plays one short blip from `Assets/Sounds/blip.wav`. Spaces and punctuation are silent, and the text pauses briefly after `.`, `!`, `?` and `,`.
 
-- Add voices in **Settings → Time & language → Speech → Manage voices**.
-- If no female voice is installed, the default voice is used.
-- If speech is unavailable altogether, the bubble still types the reply, just silently.
+- Swap in any short (~50 ms) WAV to change her voice, then restart the app.
+- Right-click → **Volume** to set Mute / 25 / 50 / 75 / 100 %.
+- No file or no output device: the bubble still types, silently.
 
 ---
 
@@ -240,13 +250,16 @@ Run `publish\DesktopPet.exe`. The target machine needs the .NET 11 Desktop Runti
 | **"That took too long..."** | Gemini didn't answer within 30 s. Try again, or use a lighter model via `GEMINI_MODEL`. |
 | **"I can't reach the internet right now!"** | No network, or a proxy/firewall is blocking `generativelanguage.googleapis.com`. |
 | The hotkey does nothing | Another app owns it. Watch for the startup message and use Ctrl+Alt+Shift+Space, or click her. |
-| No voice, but the bubble types | No usable TTS voice or output device. See §11 and check the default playback device. |
+| No blips, but the bubble types | `Assets/Sounds/blip.wav` is missing, **Volume** is on Mute, or the default playback device is wrong. See §11. |
+| **"I can't find Claude Code on this PC"** | `claude` / `opencode` isn't on `PATH`. Install it and log in once in a terminal. |
+| **"... didn't answer me"** | The agent CLI failed (often not logged in). The log has its error output. |
+| **"I couldn't make out any words"** | Offline speech recognition heard nothing. Speak clearly in English, closer to the mic. |
 | Sprite looks blurry | It shouldn't. Make sure `pixelArt` is `true` in `pet.json` and `scale` is a whole number. |
 | She's in the wrong place after changing displays or the taskbar | Drag her once. She re-snaps to the current taskbar. |
 
 ### Log file
 
-Everything noteworthy (Gemini status codes and error messages, TTS problems, unexpected exceptions) goes to:
+Everything noteworthy (Gemini status codes and error messages, agent CLI errors, sound problems, unexpected exceptions) goes to:
 
 ```
 %LOCALAPPDATA%\DesktopPet\log.txt
@@ -260,6 +273,7 @@ It never contains your API key or your audio.
 
 - Audio is recorded **only** between your two hotkey presses, kept in memory, and sent to Gemini only if it is at least 0.5 s long. Nothing is written to disk.
 - In Demo mode nothing leaves your machine.
+- With `PET_BRAIN=claude` / `opencode`, audio never leaves the machine: it is transcribed locally and only the text goes to your agent (and from there to whatever model it uses).
 - Conversation history (the last 6 text turns) lives in memory only and is gone when the app exits.
 - Requests go only to `generativelanguage.googleapis.com`, authenticated with your key in the `x-goog-api-key` header.
 
