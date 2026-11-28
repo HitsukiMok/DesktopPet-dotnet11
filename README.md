@@ -13,19 +13,21 @@
 
 </div>
 
-A pixel-art AI desktop pet for Windows. She stands on your taskbar above every window, idles and wanders around, and answers your voice questions in an Undertale-style pixel speech bubble, blipping along as each letter types out. The default skin is Tokai Teio, and her brain is the Google Gemini API (free tier), or your local Claude Code / OpenCode.
+A pixel-art AI desktop pet for Windows. She stands on your taskbar above every window, idles and wanders around, and answers your voice questions out loud while a Clippy-style pixel speech bubble types out her reply. The default skin is Tokai Teio, and her brain is the Google Gemini API (free tier).
+
+<div align="center"> <p>This repository is created for .NET Conference 2026 Manila ^^</p> </div>
 
 ---
 
 ## Overview
 
-Press a hotkey and talk. The pet plays a **listening** animation while you speak, **thinks** while the AI works, then **talks**: the reply types into a pixel bubble with a dialogue blip per letter, Undertale style.
+Press a hotkey and talk. The pet plays a **listening** animation while you speak, **thinks** while the AI works, then **talks**: the reply is spoken with Windows text-to-speech and typed into a pixel bubble at the same time.
 
 - **Pixel-perfect rendering:** Sparrow (FNF-style) atlas, integer scaling, nearest-neighbour everywhere, positions snapped to whole pixels.
 - **Directional skins:** pre-drawn left- and right-facing frames. The sprite is never mirrored.
 - **Lives on the taskbar:** idles, walks along it, can be dragged, and always lands back on it.
-- **Voice in, blips out:** NAudio recording, Gemini audio understanding (or offline Whisper speech-to-text for local agents), Undertale-style dialogue blips with a volume control.
-- **Pluggable brains:** `IPetBrain` interface, with Gemini, Claude Code, OpenCode and an offline Demo brain built in.
+- **Voice in, voice out:** NAudio recording, Gemini audio understanding, System.Speech TTS.
+- **Pluggable brains:** `IPetBrain` interface, with Gemini and an offline Demo brain built in.
 - **Demo-safe:** a missing key, no microphone, rate limits and network errors become friendly bubble lines, never crashes.
 
 ---
@@ -43,9 +45,7 @@ dotnet build
 dotnet run --project src/DesktopPet
 ```
 
-No API key? Use your local agent instead: `setx PET_BRAIN claude` (or `opencode`). With neither, the app starts in **Demo mode** automatically.
-
-**Dialogue sound:** put a short blip at `Assets/Sounds/blip.wav` (not in the repo). Without it she talks silently.
+No API key? It still runs: the app starts in **Demo mode** automatically.
 
 ---
 
@@ -56,7 +56,7 @@ No API key? Use your local agent instead: `setx PET_BRAIN claude` (or `opencode`
 | Talk | **Ctrl+Alt+Space** to start, speak, **Ctrl+Alt+Space** to stop (or click the pet) |
 | Move | Left-drag. She drops back onto the taskbar. |
 | Dismiss bubble | Click it |
-| Menu | Right-click: Talk · Say hi · Allow walking · Demo mode · Volume · Reload skin · Exit |
+| Menu | Right-click: Talk · Say hi · Allow walking · Demo mode · Reload skin · Exit |
 
 > If another app already owns Ctrl+Alt+Space, the pet tells you and switches to **Ctrl+Alt+Shift+Space**.
 
@@ -76,7 +76,7 @@ It turns on automatically when `GEMINI_API_KEY` is missing. Toggle it from the r
 |---|---|---|
 | `GEMINI_API_KEY` | (none) | Gemini API key. Never logged or shown. |
 | `GEMINI_MODEL` | `gemini-2.5-flash` | Gemini model |
-| `PET_BRAIN` | `gemini` | `gemini`, `claude` (Claude Code), `opencode` or `demo` |
+| `PET_BRAIN` | `gemini` | `gemini` or `demo` |
 | `PET_SKIN` | `teio` | Skin folder under `skins/` or `Assets/skins/` |
 
 Animation speeds, scale, the persona and the bubble style live in the skin's `pet.json`.
@@ -124,8 +124,8 @@ src/DesktopPet/
 ├── BubbleWindow        nine-slice pixel speech bubble + typewriter
 ├── PetController.cs    state machine: Idle · Walking · Listening · Thinking · Talking
 ├── Sprites/            SparrowAtlas · Skin (pet.json) · SpriteAnimator
-├── Audio/              AudioRecorder · Voice (dialogue blips) · SpeechToText
-├── AI/                 IPetBrain · GeminiBrain · CliAgentBrain · DemoBrain
+├── Audio/              AudioRecorder (NAudio) · Speaker (System.Speech)
+├── AI/                 IPetBrain · GeminiBrain · DemoBrain
 └── Input/              HotkeyManager (RegisterHotKey)
 Assets/
 ├── Fonts/              pixel font for the bubble
