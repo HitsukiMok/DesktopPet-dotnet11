@@ -34,7 +34,7 @@ Press a hotkey and talk. The pet plays a **listening** animation while you speak
 
 ## Quick Start
 
-**Requirements:** Windows 10/11, [.NET 11 SDK](https://dotnet.microsoft.com/download), a microphone, and the skin files (see [Sprite assets](#-sprite-assets)).
+**Requirements:** Windows 10/11, [.NET 11 SDK](https://dotnet.microsoft.com/download), and a microphone. The Tokai Teio skin is included.
 
 ### 1. Pick a brain (once)
 
@@ -132,9 +132,11 @@ Log file: `%LOCALAPPDATA%\DesktopPet\log.txt`. More in the [full guide](docs/HOW
 
 ## 🎨 Sprite assets
 
-**The character sprite files are not included in this repository.** The Tokai Teio sprites are game art and can't be redistributed, so `.gitignore` excludes everything under `skins/` except the skins README and the original speech-bubble art (`bubble.png`, `bubble_tail.png`).
+The Tokai Teio skin in `Assets/skins/teio/` (`sheet.png`, `sheet.xml`, `pet.json`, bubble art) is included as a **reference skin** for this educational, non-commercial project, so the app runs straight after cloning.
 
-To run the app, place your skin files (`sheet.png`, `sheet.xml`, `pet.json`) in `Assets/skins/teio/`, or make your own pet with the [creation guide](docs/CREATING-YOUR-OWN-PET.md).
+Tokai Teio and her likeness belong to their respective rights holders (Uma Musume: Pretty Derby, Cygames). This project isn't affiliated with or endorsed by them. If you're a rights holder and want the sprites removed, open an issue and they will be taken down.
+
+Want your own pet? Follow the [creation guide](docs/CREATING-YOUR-OWN-PET.md).
 
 ---
 

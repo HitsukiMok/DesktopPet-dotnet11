@@ -30,7 +30,7 @@ The full user guide for **Desktop Pet with dotnet 11**. For a quick start, see t
 | Speakers / headphones | For the dialogue blips |
 | `Assets/Sounds/blip.wav` | Optional. The blip played per letter (not in the repo). Without it she talks silently. |
 | Gemini API key | Optional. Without one, the app runs in [Demo mode](#8-demo-mode). |
-| A skin folder | `sheet.png`, `sheet.xml`, `pet.json` and the bubble art. See [Creating your own pet](CREATING-YOUR-OWN-PET.md). |
+| A skin folder | Included: `Assets/skins/teio/`. For another pet, see [Creating your own pet](CREATING-YOUR-OWN-PET.md). |
 
 ---
 
@@ -44,17 +44,18 @@ dotnet build
 
 The build should finish with `0 Error(s)`. NuGet restores the two packages, `NAudio` and `System.Speech`, automatically.
 
-### Put the skin in place
+### The skin
 
-Character sprites are **not in the repository** (see the README's [Sprite assets](../README.md#-sprite-assets) note). Copy your skin files into:
+The Tokai Teio reference skin ships with the repo (see the README's [Sprite assets](../README.md#-sprite-assets) note):
 
 ```
 Assets/skins/teio/
 ├── sheet.png
 ├── sheet.xml
 ├── pet.json
-├── bubble.png        (already in the repo)
-└── bubble_tail.png   (already in the repo)
+├── bubble.png
+├── bubble_tail.png
+└── preview.gif
 ```
 
 `skins/teio/` at the repo root also works. The app searches next to the exe and then every parent folder, so you never have to copy assets into `bin/`.
