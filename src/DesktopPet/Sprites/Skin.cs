@@ -23,6 +23,8 @@ public sealed class BubbleDef
     public int[] Padding { get; set; } = [8, 6, 8, 6];
     public double MaxWidth { get; set; } = 220;
     public double TypewriterCharsPerSec { get; set; } = 40;
+    /// <summary>Text size in screen pixels. 0 = the font's default. Pixel fonts look crisp only at multiples of their pixel grid.</summary>
+    public double FontSize { get; set; }
 }
 
 /// <summary>pet.json model. Unknown fields are ignored.</summary>

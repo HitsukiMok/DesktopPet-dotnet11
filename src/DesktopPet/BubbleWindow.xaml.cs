@@ -62,6 +62,7 @@ public partial class BubbleWindow : Window
         _tailBitmap = ToBitmap(_tailArt.px, _tailArt.w, _tailArt.h);
         try { Label.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString(_def.TextColor)); }
         catch (FormatException) { Label.Foreground = Brushes.Black; }
+        Label.FontSize = (_def.FontSize > 0 ? _def.FontSize : PixelFont.Size) / dpi; // screen pixels, not DIPs
         var cps = _def.TypewriterCharsPerSec > 0 ? _def.TypewriterCharsPerSec : 40;
         _typeTimer.Interval = TimeSpan.FromSeconds(1.0 / cps);
     }
@@ -286,7 +287,7 @@ static class PixelFont
                         ? en : names.Values.FirstOrDefault();
                     if (string.IsNullOrWhiteSpace(name)) continue;
                     Family = new FontFamily(new Uri(Path.GetDirectoryName(ttf)! + Path.DirectorySeparatorChar), "./#" + name);
-                    Size = 16;
+                    Size = 24; // a multiple of common 8/12/16 px pixel grids
                     Log.Write($"Bubble font: {name} ({Path.GetFileName(ttf)})");
                     return;
                 }

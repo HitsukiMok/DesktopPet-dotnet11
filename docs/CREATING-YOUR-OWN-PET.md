@@ -206,7 +206,7 @@ A small image (Teio's is 8 × 8) of the pointer. It is drawn under the bubble, *
 
 - `textColor` is any WPF colour string (`#000000`, `#3B2A1A`, `Black`).
 - The font is the first `.ttf` in `Assets/Fonts/`. A pixel font matches pixel art best.
-- `maxWidth` (screen pixels) controls where lines wrap. `typewriterCharsPerSec` controls typing speed.
+- `maxWidth` (screen pixels) controls where lines wrap. `typewriterCharsPerSec` controls typing speed. `fontSize` (screen pixels, optional) sets the text size: pixel fonts only look crisp at a multiple of their pixel grid (for Determination: 12, 24 or 36).
 
 ---
 

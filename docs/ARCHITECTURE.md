@@ -491,7 +491,7 @@ All math is in **bubble-art pixels** (`art = bubble.scale / dpi` DIPs each), so 
 
 | Behaviour | Rule |
 |---|---|
-| Font | First `.ttf` in `Assets/Fonts/` (16 px), otherwise Consolas (14 px). Aliased, display-mode text. |
+| Font | First `.ttf` in `Assets/Fonts/` (alphabetical, `bubble.fontSize` or 24 px), otherwise Consolas (14 px). Aliased, display-mode text. |
 | Typewriter | One character per `1 / typewriterCharsPerSec`, plus punctuation pauses (§5). Characters not shown yet are laid out as transparent text, so words never jump between lines while typing. |
 | Events | `CharTyped(c)` for each revealed character, and `TypingFinished` when done or dismissed |
 | Thinking | Animated `.` → `..` → `...` every 350 ms in a bubble sized for `...` |
@@ -582,5 +582,6 @@ The app is built so a demo never ends in a crash:
 | `bubble.padding` | int[4] | Text padding `[l, t, r, b]` in art pixels |
 | `bubble.maxWidth` | number | Max bubble width in screen pixels |
 | `bubble.typewriterCharsPerSec` | number | Typewriter speed |
+| `bubble.fontSize` | number | Text size in screen pixels (default 24 for a .ttf, 14 for Consolas). Use a multiple of the pixel font's grid. |
 
 Animation keys: `idle`, `walk`, `listening`, `thinking`, `talking`. Unknown fields (such as `_note`) are ignored.
