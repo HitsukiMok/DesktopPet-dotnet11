@@ -13,7 +13,7 @@
 
 </div>
 
-A pixel-art AI desktop pet for Windows. She stands on your taskbar above every window, idles and wanders around, and answers your voice questions out loud while a Clippy-style pixel speech bubble types out her reply. The default skin is Tokai Teio, and her brain is the Google Gemini API (free tier).
+A pixel-art AI desktop pet for Windows. She stands on your taskbar above every window, idles and wanders around, and answers your voice questions in a Clippy-style pixel speech bubble, with an Undertale-style blip per letter. The default skin is Tokai Teio. Her brain is your local Claude Code / OpenCode, or the Google Gemini API.
 
 <div align="center"> <p>This repository is created for .NET Conference 2026 Manila ^^</p> </div>
 
@@ -21,14 +21,14 @@ A pixel-art AI desktop pet for Windows. She stands on your taskbar above every w
 
 ## Overview
 
-Press a hotkey and talk. The pet plays a **listening** animation while you speak, **thinks** while the AI works, then **talks**: the reply is spoken with Windows text-to-speech and typed into a pixel bubble at the same time.
+Press a hotkey and talk. The pet plays a **listening** animation while you speak, **thinks** while the AI works, then **talks**: the reply is typed into a pixel bubble with an Undertale-style blip for every letter.
 
 - **Pixel-perfect rendering:** Sparrow (FNF-style) atlas, integer scaling, nearest-neighbour everywhere, positions snapped to whole pixels.
 - **Directional skins:** pre-drawn left- and right-facing frames. The sprite is never mirrored.
 - **Lives on the taskbar:** idles, walks along it, can be dragged, and always lands back on it.
-- **Voice in, voice out:** NAudio recording, Gemini audio understanding, System.Speech TTS.
-- **Pluggable brains:** `IPetBrain` interface, with Gemini and an offline Demo brain built in.
-- **Demo-safe:** a missing key, no microphone, rate limits and network errors become friendly bubble lines, never crashes.
+- **Your own AI as the brain:** Claude Code or OpenCode on your PC, or Gemini in the cloud, all behind one `IPetBrain` interface.
+- **Offline ears:** local Whisper speech-to-text, with Windows speech recognition as a fallback.
+- **Demo-safe:** a missing key or agent, no microphone, rate limits and timeouts become friendly bubble lines, never crashes.
 
 ---
 
@@ -36,16 +36,40 @@ Press a hotkey and talk. The pet plays a **listening** animation while you speak
 
 **Requirements:** Windows 10/11, [.NET 11 SDK](https://dotnet.microsoft.com/download), a microphone, and the skin files (see [Sprite assets](#-sprite-assets)).
 
-```powershell
-# 1. Set your Gemini API key once, then open a NEW terminal
-setx GEMINI_API_KEY "your-key-here"
+### 1. Pick a brain (once)
 
-# 2. Build and run
-dotnet build
+**Option A: a local agent (recommended, no API key)**
+
+```powershell
+# Claude Code (or OpenCode: use "opencode" below), installed and logged in
+claude -p "say hi"            # check it answers
+
+# Whisper for good speech-to-text (optional; falls back to Windows recognition)
+pip install openai-whisper
+
+setx PET_BRAIN claude
+```
+
+**Option B: Gemini**
+
+```powershell
+setx GEMINI_API_KEY "your-key-here"
+setx PET_BRAIN gemini
+```
+
+`setx` only affects **new** terminals, so open a new one afterwards.
+
+### 2. Run her
+
+```powershell
 dotnet run --project src/DesktopPet
 ```
 
-No API key? It still runs: the app starts in **Demo mode** automatically.
+Or build once and start the exe directly: `src\DesktopPet\bin\Debug\net11.0-windows\DesktopPet.exe`.
+
+The first line in `%LOCALAPPDATA%\DesktopPet\log.txt` says which brain is active (`Brain: Claude Code`). With Whisper, the first start downloads the model (~140 MB), then `Whisper ready` appears after about 10 s.
+
+No key and no agent? It still runs: the app starts in **Demo mode**.
 
 ---
 
@@ -56,7 +80,7 @@ No API key? It still runs: the app starts in **Demo mode** automatically.
 | Talk | **Ctrl+Alt+Space** to start, speak, **Ctrl+Alt+Space** to stop (or click the pet) |
 | Move | Left-drag. She drops back onto the taskbar. |
 | Dismiss bubble | Click it |
-| Menu | Right-click: Talk · Say hi · Allow walking · Demo mode · Reload skin · Exit |
+| Menu | Right-click: Talk · Allow walking · Demo mode · Volume · Say hi · Reload skin · Exit |
 
 > If another app already owns Ctrl+Alt+Space, the pet tells you and switches to **Ctrl+Alt+Shift+Space**.
 
@@ -64,9 +88,9 @@ No API key? It still runs: the app starts in **Demo mode** automatically.
 
 ## Demo Mode
 
-An offline backup for live demos: it skips the API and cycles 5 canned replies after a 1 s thinking pause, while the microphone, animations, bubble and voice all still run for real.
+An offline backup for live demos: it skips the AI and cycles 5 canned replies after a 1 s thinking pause, while the microphone, animations, bubble and voice all still run for real.
 
-It turns on automatically when `GEMINI_API_KEY` is missing. Toggle it from the right-click menu, or start with `PET_BRAIN=demo`.
+It turns on automatically when Gemini is selected without a `GEMINI_API_KEY`. Toggle it from the right-click menu, or start with `PET_BRAIN=demo`.
 
 ---
 
@@ -74,14 +98,18 @@ It turns on automatically when `GEMINI_API_KEY` is missing. Toggle it from the r
 
 | Variable | Default | Purpose |
 |---|---|---|
+| `PET_BRAIN` | `gemini` | `claude`, `opencode`, `gemini` or `demo` |
 | `GEMINI_API_KEY` | (none) | Gemini API key. Never logged or shown. |
 | `GEMINI_MODEL` | `gemini-2.5-flash` | Gemini model |
-| `PET_BRAIN` | `gemini` | `gemini` or `demo` |
+| `WHISPER_MODEL` | `base.en` | Whisper model (`small.en` is more accurate but slower) |
+| `PET_STT` | (Whisper) | `windows` forces Windows speech recognition |
 | `PET_SKIN` | `teio` | Skin folder under `skins/` or `Assets/skins/` |
 
-Animation speeds, scale, the persona and the bubble style live in the skin's `pet.json`.
+Animation speeds, scale, the persona and the bubble style (including `fontSize`) live in the skin's `pet.json`.
 
-**Font:** the bubble uses the first `.ttf` in `Assets/Fonts/` (Pixelify Sans is included), otherwise Consolas.
+**Font:** the bubble uses the first `.ttf` in `Assets/Fonts/` (Determination is included), otherwise Consolas. Pixel fonts look sharp only at multiples of their grid (12, 24 or 36 for Determination).
+
+**Voice:** each letter plays `Assets/Sounds/blip.wav` (not included; add your own). Volume is in the right-click menu.
 
 ---
 
@@ -89,9 +117,13 @@ Animation speeds, scale, the persona and the bubble style live in the skin's `pe
 
 | Problem | Fix |
 |---|---|
+| "My API key didn't work" while you wanted Claude | `PET_BRAIN` isn't set: `setx PET_BRAIN claude`, then restart the pet |
+| "I can't find Claude Code on this PC" | Install it and make sure `claude` runs in a terminal |
+| "...didn't answer me... check the log!" | The agent isn't logged in or hit a limit. Run `claude -p "hi"` to see why. |
+| She mishears you | Install Whisper (`pip install openai-whisper`), speak closer to the mic |
 | "I can't hear anything..." | **Settings → Privacy & security → Microphone**: allow microphone access *and* desktop apps |
-| "My API key didn't work" | Re-run `setx GEMINI_API_KEY "..."` with a valid key and restart the app |
-| "Teio's tired... try again in a minute!" | Free-tier rate limit. Wait, or turn on Demo mode. |
+| No blips | Check **Volume** isn't Mute and `Assets/Sounds/blip.wav` exists |
+| "Teio's tired... try again in a minute!" | Gemini free-tier rate limit. Wait, or turn on Demo mode. |
 | Hotkey does nothing | Another app owns it. Use Ctrl+Alt+Shift+Space or click the pet. |
 
 Log file: `%LOCALAPPDATA%\DesktopPet\log.txt`. More in the [full guide](docs/HOW-TO-USE.md#13-troubleshooting).
@@ -124,8 +156,8 @@ src/DesktopPet/
 ├── BubbleWindow        nine-slice pixel speech bubble + typewriter
 ├── PetController.cs    state machine: Idle · Walking · Listening · Thinking · Talking
 ├── Sprites/            SparrowAtlas · Skin (pet.json) · SpriteAnimator
-├── Audio/              AudioRecorder (NAudio) · Speaker (System.Speech)
-├── AI/                 IPetBrain · GeminiBrain · DemoBrain
+├── Audio/              AudioRecorder · SpeechToText + whisper_stt.py · Voice (blips)
+├── AI/                 IPetBrain · GeminiBrain · CliAgentBrain · DemoBrain
 └── Input/              HotkeyManager (RegisterHotKey)
 Assets/
 ├── Fonts/              pixel font for the bubble
