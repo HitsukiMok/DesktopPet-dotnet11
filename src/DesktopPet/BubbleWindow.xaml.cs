@@ -277,21 +277,24 @@ static class PixelFont
         {
             var fonts = Path.Combine(dir, "Assets", "Fonts");
             if (!Directory.Exists(fonts)) continue;
-            foreach (var ttf in Directory.GetFiles(fonts, "*.ttf"))
+            foreach (var ttf in Directory.GetFiles(fonts, "*.ttf").Order(StringComparer.OrdinalIgnoreCase))
             {
                 try
                 {
-                    var glyphs = new GlyphTypeface(new Uri(ttf));
-                    var name = glyphs.FamilyNames.Values.FirstOrDefault();
-                    if (name == null) continue;
+                    var names = new GlyphTypeface(new Uri(ttf)).FamilyNames;
+                    var name = names.TryGetValue(System.Globalization.CultureInfo.GetCultureInfo("en-us"), out var en)
+                        ? en : names.Values.FirstOrDefault();
+                    if (string.IsNullOrWhiteSpace(name)) continue;
                     Family = new FontFamily(new Uri(Path.GetDirectoryName(ttf)! + Path.DirectorySeparatorChar), "./#" + name);
                     Size = 16;
+                    Log.Write($"Bubble font: {name} ({Path.GetFileName(ttf)})");
                     return;
                 }
-                catch (Exception) { /* not a usable font, try the next one */ }
+                catch (Exception ex) { Log.Write($"Skipping font {Path.GetFileName(ttf)}: {ex.Message}"); }
             }
         }
         Family = new FontFamily("Consolas");
         Size = 14;
+        Log.Write("Bubble font: Consolas (no usable .ttf in Assets/Fonts)");
     }
 }

@@ -12,6 +12,7 @@
     <PackageReference Include="NAudio" Version="3.3.0" />
     <PackageReference Include="System.Speech" Version="11.0.0" />
     <None Include="Audio\whisper_stt.py" Link="whisper_stt.py" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\Assets\Fonts\*.ttf" Link="Assets\Fonts\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
