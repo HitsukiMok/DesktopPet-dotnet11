@@ -28,7 +28,7 @@ The full user guide for **Desktop Pet with dotnet 11**. For a quick start, see t
 | [.NET 11 SDK](https://dotnet.microsoft.com/download) | Check with `dotnet --list-sdks` (it should list `11.x`) |
 | Microphone | Any input device set as the Windows default |
 | Speakers / headphones | For the dialogue blips |
-| `Assets/Sounds/blip.wav` | Optional. The blip played per letter (not in the repo). Without it she talks silently. |
+| `Assets/Sounds/blip.wav` | The blip played per letter (included). Without it she talks silently. |
 | Gemini API key | Optional. Without one, the app runs in [Demo mode](#8-demo-mode). |
 | A skin folder | Included: `Assets/skins/teio/`. For another pet, see [Creating your own pet](CREATING-YOUR-OWN-PET.md). |
 

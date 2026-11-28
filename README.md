@@ -109,7 +109,7 @@ Animation speeds, scale, the persona and the bubble style (including `fontSize`)
 
 **Font:** the bubble uses the first `.ttf` in `Assets/Fonts/` (Determination is included), otherwise Consolas. Pixel fonts look sharp only at multiples of their grid (12, 24 or 36 for Determination).
 
-**Voice:** each letter plays `Assets/Sounds/blip.wav` (not included; add your own). Volume is in the right-click menu.
+**Voice:** each letter plays `Assets/Sounds/blip.wav` (included; swap in any short WAV). Volume is in the right-click menu.
 
 ---
 
