@@ -1,0 +1,82 @@
+{
+  "name": "Tokai Teio",
+  "atlas": "sheet.xml",
+  "scale": 3,
+  "pixelArt": true,
+  "anchor": "bottom-center",
+  "defaultFps": 8,
+  "persona": "You are Tokai Teio, a cheerful, confident, energetic desktop pet assistant. Reply helpfully in 1 to 3 short sentences that are easy to say out loud, with no markdown, emojis or lists.",
+  "animations": {
+    "idle": {
+      "prefix": "stand",
+      "fps": 6,
+      "loop": true
+    },
+    "walk": {
+      "prefix": "walk",
+      "fps": 10,
+      "loop": true,
+      "speedPxPerSec": 60
+    },
+    "listening": {
+      "prefix": "listen",
+      "fps": 6,
+      "loop": true,
+      "frames": [
+        0,
+        0,
+        0,
+        1,
+        2,
+        1,
+        0,
+        3
+      ]
+    },
+    "thinking": {
+      "prefix": "listen",
+      "fps": 4,
+      "loop": true,
+      "frames": [
+        0,
+        3,
+        0,
+        3
+      ]
+    },
+    "talking": {
+      "prefix": "talk",
+      "fps": 8,
+      "loop": true,
+      "frames": [
+        0,
+        1,
+        2,
+        1
+      ]
+    }
+  },
+  "bubble": {
+    "image": "bubble.png",
+    "slice": [
+      6,
+      6,
+      6,
+      6
+    ],
+    "tail": "bubble_tail.png",
+    "scale": 2,
+    "textColor": "#000000",
+    "padding": [
+      8,
+      6,
+      8,
+      6
+    ],
+    "maxWidth": 220,
+    "typewriterCharsPerSec": 40,
+    "fontSize": 12
+  },
+  "directional": true,
+  "_note": "Each animation has pre-baked left- and right-facing frames (prefix + '_left' / '_right'). Pick the set by facing direction (default left); do not mirror in code."
+}

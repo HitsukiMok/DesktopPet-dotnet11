@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="sheet.png">
+  <SubTexture name="stand_left0000" x="0" y="0" width="26" height="47" frameX="-21" frameY="-17" frameWidth="64" frameHeight="64"/>
+  <SubTexture name="stand_left0001" x="27" y="0" width="28" height="47" frameX="-21" frameY="-17" frameWidth="64" frameHeight="64"/>
+  <SubTexture name="stand_left0002" x="56" y="0" width="33" height="47" frameX="-19" frameY="-17" frameWidth="64" frameHeight="64"/>
+  <SubTexture name="stand_left0003" x="90" y="0" width="29" height="47" frameX="-20" frameY="-17" frameWidth="64" frameHeight="64"/>
+  <SubTexture name="stand_right0000" x="120" y="0" width="26" height="47" frameX="-17" frameY="-17" frameWidth="64" frameHeight="64"/>
+  <SubTexture name="stand_right0001" x="147" y="0" width="28" height="47" frameX="-15" frameY="-17" frameWidth="64" frameHeight="64"/>
+  <SubTexture name="stand_right0002" x="176" y="0" width="33" height="47" frameX="-12" frameY="-17" frameWidth="64" frameHeight="64"/>
+  <SubTexture name="stand_right0003" x="210" y="0" width="29" height="47" frameX="-15" frameY="-17" frameWidth="64" frameHeight="64"/>
+  <SubTexture name="walk_left0000" x="240" y="0" width="27" height="46" frameX="-20" frameY="-18" frameWidth="64" frameHeight="64"/>
+  <SubTexture name="walk_left0001" x="268" y="0" width="31" height="46" frameX="-20" frameY="-18" frameWidth="64" frameHeight="64"/>
+  <SubTexture name="walk_left0002" x="300" y="0" width="35" height="44" frameX="-20" frameY="-20" frameWidth="64" frameHeight="64"/>
+  <SubTexture name="walk_left0003" x="336" y="0" width="34" height="46" frameX="-20" frameY="-18" frameWidth="64" frameHeight="64"/>
+  <SubTexture name="walk_left0004" x="371" y="0" width="27" height="46" frameX="-20" frameY="-18" frameWidth="64" frameHeight="64"/>
+  <SubTexture name="walk_left0005" x="399" y="0" width="26" height="44" frameX="-20" frameY="-20" frameWidth="64" frameHeight="64"/>
+  <SubTexture name="walk_right0000" x="426" y="0" width="27" height="46" frameX="-17" frameY="-18" frameWidth="64" frameHeight="64"/>
+  <SubTexture name="walk_right0001" x="454" y="0" width="31" height="46" frameX="-13" frameY="-18" frameWidth="64" frameHeight="64"/>
+  <SubTexture name="walk_right0002" x="0" y="48" width="35" height="44" frameX="-9" frameY="-20" frameWidth="64" frameHeight="64"/>
+  <SubTexture name="walk_right0003" x="36" y="48" width="34" height="46" frameX="-10" frameY="-18" frameWidth="64" frameHeight="64"/>
+  <SubTexture name="walk_right0004" x="71" y="48" width="27" height="46" frameX="-17" frameY="-18" frameWidth="64" frameHeight="64"/>
+  <SubTexture name="walk_right0005" x="99" y="48" width="26" height="44" frameX="-18" frameY="-20" frameWidth="64" frameHeight="64"/>
+  <SubTexture name="listen_left0000" x="126" y="48" width="27" height="47" frameX="-20" frameY="-17" frameWidth="64" frameHeight="64"/>
+  <SubTexture name="listen_left0001" x="154" y="48" width="29" height="47" frameX="-20" frameY="-17" frameWidth="64" frameHeight="64"/>
+  <SubTexture name="listen_left0002" x="184" y="48" width="33" height="47" frameX="-19" frameY="-17" frameWidth="64" frameHeight="64"/>
+  <SubTexture name="listen_left0003" x="218" y="48" width="29" height="47" frameX="-20" frameY="-17" frameWidth="64" frameHeight="64"/>
+  <SubTexture name="listen_right0000" x="248" y="48" width="27" height="47" frameX="-17" frameY="-17" frameWidth="64" frameHeight="64"/>
+  <SubTexture name="listen_right0001" x="276" y="48" width="29" height="47" frameX="-15" frameY="-17" frameWidth="64" frameHeight="64"/>
+  <SubTexture name="listen_right0002" x="306" y="48" width="33" height="47" frameX="-12" frameY="-17" frameWidth="64" frameHeight="64"/>
+  <SubTexture name="listen_right0003" x="340" y="48" width="29" height="47" frameX="-15" frameY="-17" frameWidth="64" frameHeight="64"/>
+  <SubTexture name="talk_left0000" x="370" y="48" width="25" height="47" frameX="-22" frameY="-17" frameWidth="64" frameHeight="64"/>
+  <SubTexture name="talk_left0001" x="396" y="48" width="25" height="48" frameX="-22" frameY="-16" frameWidth="64" frameHeight="64"/>
+  <SubTexture name="talk_left0002" x="422" y="48" width="25" height="48" frameX="-22" frameY="-16" frameWidth="64" frameHeight="64"/>
+  <SubTexture name="talk_right0000" x="448" y="48" width="25" height="47" frameX="-17" frameY="-17" frameWidth="64" frameHeight="64"/>
+  <SubTexture name="talk_right0001" x="474" y="48" width="25" height="48" frameX="-17" frameY="-16" frameWidth="64" frameHeight="64"/>
+  <SubTexture name="talk_right0002" x="0" y="97" width="25" height="48" frameX="-17" frameY="-16" frameWidth="64" frameHeight="64"/>
+</TextureAtlas>

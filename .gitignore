@@ -491,19 +491,12 @@ $RECYCLE.BIN/
 *.user
 
 # Skins: character sprites are ripped game art and must not be pushed.
-# Only the skins README and the original bubble art are committed.
+# Only the skins README and the reference Teio skin are committed. Other skins stay local.
 /skins/*
 !/skins/README.md
-!/skins/teio/
-/skins/teio/*
-!/skins/teio/bubble.png
-!/skins/teio/bubble_tail.png
 /Assets/skins/*
 !/Assets/skins/README.md
 !/Assets/skins/teio/
-/Assets/skins/teio/*
-!/Assets/skins/teio/bubble.png
-!/Assets/skins/teio/bubble_tail.png
 
 # Downloaded sound clips (not ours to redistribute)
 /Assets/Sounds/*.mp3
