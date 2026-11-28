@@ -14,18 +14,16 @@ public sealed class PetController : IDisposable
     static readonly TimeSpan MinRecording = TimeSpan.FromSeconds(0.5);
 
     readonly AudioRecorder _recorder = new();
-    readonly Speaker _speaker;
+    public Voice Voice { get; } = new();
     readonly BubbleWindow _bubble;
     CancellationTokenSource? _askCts;
-    string _line = "";
 
     public PetController(IPetBrain brain, BubbleWindow bubble)
     {
         Brain = brain;
         _bubble = bubble;
-        _speaker = new Speaker(bubble.Dispatcher);
-        _speaker.SpeakStarted += () => { if (State == PetState.Talking) _bubble.ShowMessage(_line); };
-        _speaker.SpeakCompleted += OnSpeakCompleted;
+        _bubble.CharTyped += c => { if (State == PetState.Talking) Voice.OnChar(c); };
+        _bubble.TypingFinished += OnSpeakCompleted;
     }
 
     public PetState State { get; private set; } = PetState.Idle;
@@ -55,7 +53,6 @@ public sealed class PetController : IDisposable
                     StartListening();
                     break;
                 case PetState.Talking:
-                    _speaker.Stop();
                     StartListening();
                     break;
                 case PetState.Listening:
@@ -72,13 +69,11 @@ public sealed class PetController : IDisposable
         }
     }
 
-    /// <summary>Speak a line out loud and type it in the bubble.</summary>
+    /// <summary>Type a line in the bubble, with a dialogue blip per letter.</summary>
     public void Say(string text)
     {
-        // The bubble starts typing on SpeakStarted, so text and voice begin together.
-        _line = text;
         SetState(PetState.Talking);
-        _speaker.Speak(text);
+        _bubble.ShowMessage(text);
     }
 
     void StartListening()
@@ -149,6 +144,6 @@ public sealed class PetController : IDisposable
     {
         _askCts?.Cancel();
         _recorder.Dispose();
-        _speaker.Dispose();
+        Voice.Dispose();
     }
 }

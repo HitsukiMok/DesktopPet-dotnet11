@@ -32,6 +32,12 @@ public partial class BubbleWindow : Window
     int _shown;
     int _dots;
     bool _hideWhenTyped;
+    int _pause;
+
+    /// <summary>Raised for each character the typewriter reveals (drives the dialogue blips).</summary>
+    public event Action<char>? CharTyped;
+    /// <summary>Raised when a typed message is fully shown, or cut off by a click.</summary>
+    public event Action? TypingFinished;
 
     public BubbleWindow()
     {
@@ -79,6 +85,7 @@ public partial class BubbleWindow : Window
         _text = string.IsNullOrWhiteSpace(text) ? "..." : text.Trim();
         Layout(_text);
         _shown = typewriter ? 0 : _text.Length;
+        _pause = 0;
         SetVisibleText(_text[.._shown], _text[_shown..]);
         if (typewriter) _typeTimer.Start();
         Appear();
@@ -97,8 +104,10 @@ public partial class BubbleWindow : Window
     public void Dismiss()
     {
         if (!IsVisible) return;
+        var wasTyping = IsTyping;
         StopTimers();
         FadeOut();
+        if (wasTyping) TypingFinished?.Invoke();
     }
 
     /// <summary>Move the bubble so its tail points at the pet's head (head top-center in DIPs).</summary>
@@ -120,11 +129,17 @@ public partial class BubbleWindow : Window
 
     void TypeNext()
     {
+        if (_pause > 0) { _pause--; return; }
         _shown = Math.Min(_shown + 1, _text.Length);
         SetVisibleText(_text[.._shown], _text[_shown..]);
+        var c = _text[_shown - 1];
+        CharTyped?.Invoke(c);
+        // Undertale-style beat after punctuation.
+        if (_shown < _text.Length && _text[_shown] == ' ') _pause = c is '.' or '!' or '?' ? 8 : c is ',' or ';' or ':' ? 4 : 0;
         if (_shown < _text.Length) return;
         _typeTimer.Stop();
         if (_hideWhenTyped) { _hideWhenTyped = false; HideLater(); }
+        TypingFinished?.Invoke();
     }
 
     /// <summary>The hidden rest is kept as a transparent run, so words never jump between lines while typing.</summary>

@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -26,7 +27,7 @@ public partial class MainWindow : Window
     MenuItem? _talkItem;
     MenuItem _demoItem = null!;
     readonly DemoBrain _demoBrain = new();
-    GeminiBrain? _geminiBrain;
+    IPetBrain? _primaryBrain;   // what Demo mode switches back to
 
     /// <summary>Device pixels per DIP. Sizes are divided by this so 1 art pixel = exactly `scale` screen pixels.</summary>
     double _dpi = 1;
@@ -61,7 +62,7 @@ public partial class MainWindow : Window
         {
             _hotkey.Dispose();
             _pet.Dispose();
-            _geminiBrain?.Dispose();
+            (_primaryBrain as IDisposable)?.Dispose();
             _bubble.Close();
         };
 
@@ -141,30 +142,66 @@ public partial class MainWindow : Window
 
     // ---------- Brains ----------
 
-    /// <summary>PET_BRAIN = gemini (default) or demo. Falls back to demo when GEMINI_API_KEY is missing.</summary>
+    /// <summary>
+    /// PET_BRAIN = gemini (default), claude, opencode or demo.
+    /// Gemini falls back to demo when GEMINI_API_KEY is missing.
+    /// </summary>
     IPetBrain CreateStartupBrain()
     {
         var choice = Environment.GetEnvironmentVariable("PET_BRAIN")?.Trim().ToLowerInvariant();
+        if (string.IsNullOrEmpty(choice))
+            choice = Environment.GetEnvironmentVariable("PET_BRAIN", EnvironmentVariableTarget.User)?.Trim().ToLowerInvariant();
+        _primaryBrain = choice is "claude" or "opencode"
+            ? new CliAgentBrain(choice, _skin.Persona)
+            : new GeminiBrain(_skin.Persona);
+        Log.Write($"Brain: {_primaryBrain.Name}");
+
         if (choice == "demo") return _demoBrain;
-        if (!GeminiBrain.HasApiKey)
+        if (_primaryBrain is GeminiBrain && !GeminiBrain.HasApiKey)
         {
             Log.Write("GEMINI_API_KEY is missing: starting in Demo mode.");
             return _demoBrain;
         }
-        return Gemini();
+        return _primaryBrain;
     }
-
-    GeminiBrain Gemini() => _geminiBrain ??= new GeminiBrain(_skin.Persona);
 
     void SetDemoMode(bool on)
     {
-        _pet.Brain = on ? _demoBrain : Gemini();
+        _pet.Brain = on ? _demoBrain : _primaryBrain!;
         _demoItem.IsChecked = on;
-        if (!on && !GeminiBrain.HasApiKey)
+        if (!on && _primaryBrain is GeminiBrain && !GeminiBrain.HasApiKey)
         {
             _bubble.ShowMessage("Heads up: there's no GEMINI_API_KEY yet, so I can only answer in Demo mode!");
             _bubble.HideLater();
         }
+    }
+
+    // ---------- Volume ----------
+
+    static readonly string VolumeFile = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DesktopPet", "volume.txt");
+
+    MenuItem BuildVolumeMenu()
+    {
+        var saved = 100;
+        try { if (File.Exists(VolumeFile)) int.TryParse(File.ReadAllText(VolumeFile), out saved); } catch (IOException) { }
+        saved = Math.Clamp(saved, 0, 100);
+        _pet.Voice.Volume = saved / 100f;
+
+        var root = new MenuItem { Header = "Volume" };
+        foreach (var level in new[] { 0, 25, 50, 75, 100 })
+        {
+            var item = new MenuItem { Header = level == 0 ? "Mute" : $"{level}%", IsCheckable = true, IsChecked = level == saved };
+            item.Click += (_, _) =>
+            {
+                foreach (MenuItem other in root.Items) other.IsChecked = other == item;
+                _pet.Voice.Volume = level / 100f;
+                try { File.WriteAllText(VolumeFile, level.ToString()); } catch (IOException) { }
+                if (!_pet.IsBusy && level > 0) _pet.Say("Like this?");
+            };
+            root.Items.Add(item);
+        }
+        return root;
     }
 
     // ---------- Menu ----------
@@ -184,9 +221,10 @@ public partial class MainWindow : Window
         _walkItem.Click += (_, _) => { if (!_walkItem.IsChecked && _pet.State == PetState.Walking) _pet.SetState(PetState.Idle); };
         menu.Items.Add(_walkItem);
         menu.Items.Add(_demoItem);
+        menu.Items.Add(BuildVolumeMenu());
 
         var hello = new MenuItem { Header = "Say hi" };
-        hello.Click += (_, _) => { _bubble.ShowMessage("Hi hi! I'm Tokai Teio, the invincible Teio! Press Ctrl+Alt+Space and talk to me!"); _bubble.HideLater(); };
+        hello.Click += (_, _) => { if (!_pet.IsBusy) _pet.Say("Hi hi! I'm Tokai Teio, the invincible Teio! Press Ctrl+Alt+Space and talk to me!"); };
         menu.Items.Add(hello);
 
         var reload = new MenuItem { Header = "Reload skin" };
