@@ -243,7 +243,7 @@ The pet uses no TTS. It works the way Undertale dialogue does: every letter or d
 
 ### Local agent brain (`CliAgentBrain`)
 
-- **Speech-to-text.** Claude Code and OpenCode take text only, so the WAV first goes through `SpeechToText`: System.Speech `DictationGrammar`, en-US, fully offline.
+- **Speech-to-text.** Claude Code and OpenCode take text only, so the WAV first goes through `SpeechToText`. That talks to a persistent Python worker (`whisper_stt.py`, OpenAI Whisper, `WHISPER_MODEL`, default `base.en`). The worker loads the model once, then takes a 4-byte length followed by the WAV on stdin, and returns one transcript line on stdout. Nothing touches disk. If Python/Whisper is missing, or `PET_STT=windows` is set, it falls back to System.Speech `DictationGrammar` (en-US). Both paths are fully offline.
 - **Launch.** It runs `claude -p <prompt>` or `opencode run <prompt>` through `ArgumentList`, with no shell, so spoken text is never re-parsed. npm only installs an `opencode.cmd` shim; the pet starts the real `.exe` that shim points to instead of going through `cmd.exe`.
 - **Session.** The working folder is `%LOCALAPPDATA%\DesktopPet\agent`. After the first answer `--continue` is added, so follow-ups resume only the pet's own session.
 - **Prompt and output.** The persona and a "1–3 short sentences, plain text" instruction are prepended to every prompt. ANSI codes and OpenCode's `> agent · model` header line are stripped from the output.

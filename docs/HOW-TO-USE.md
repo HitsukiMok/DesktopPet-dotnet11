@@ -190,7 +190,7 @@ dotnet run --project src/DesktopPet
 setx PET_BRAIN claude      # or: setx PET_BRAIN opencode
 ```
 
-Restart the app. Your speech is turned into text **offline** by Windows speech recognition (English only, less accurate than Gemini; names often get misheard), then sent to `claude -p` / `opencode run` in `%LOCALAPPDATA%\DesktopPet\agent`. Follow-ups continue the same session. The CLI must be on `PATH` and already logged in. It runs with its normal permissions: nothing is auto-approved.
+Restart the app. Your speech is turned into text **offline** by [Whisper](https://github.com/openai/whisper) (`pip install openai-whisper`; the `base.en` model, ~140 MB, downloads on first use). The model loads once at startup (~10 s), then each question takes 1–2 s to transcribe. Set `WHISPER_MODEL=small.en` for better accuracy (slower), or `PET_STT=windows` to use the built-in Windows recognizer instead. Without Python/Whisper the pet falls back to the Windows recognizer automatically (English only, much less accurate). The text is then sent to `claude -p` / `opencode run` in `%LOCALAPPDATA%\DesktopPet\agent`. Follow-ups continue the same session. The CLI must be on `PATH` and already logged in. It runs with its normal permissions: nothing is auto-approved.
 
 The pet's personality is the `persona` text in `pet.json`. Edit it to change how she talks, then restart the app (the persona is read when the Gemini brain is created).
 

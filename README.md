@@ -24,7 +24,7 @@ Press a hotkey and talk. The pet plays a **listening** animation while you speak
 - **Pixel-perfect rendering:** Sparrow (FNF-style) atlas, integer scaling, nearest-neighbour everywhere, positions snapped to whole pixels.
 - **Directional skins:** pre-drawn left- and right-facing frames. The sprite is never mirrored.
 - **Lives on the taskbar:** idles, walks along it, can be dragged, and always lands back on it.
-- **Voice in, blips out:** NAudio recording, Gemini audio understanding (or offline speech-to-text for local agents), Undertale-style dialogue blips with a volume control.
+- **Voice in, blips out:** NAudio recording, Gemini audio understanding (or offline Whisper speech-to-text for local agents), Undertale-style dialogue blips with a volume control.
 - **Pluggable brains:** `IPetBrain` interface, with Gemini, Claude Code, OpenCode and an offline Demo brain built in.
 - **Demo-safe:** a missing key, no microphone, rate limits and network errors become friendly bubble lines, never crashes.
 

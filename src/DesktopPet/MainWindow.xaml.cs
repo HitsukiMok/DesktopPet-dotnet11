@@ -64,6 +64,7 @@ public partial class MainWindow : Window
             _pet.Dispose();
             (_primaryBrain as IDisposable)?.Dispose();
             _bubble.Close();
+            Audio.SpeechToText.Shutdown();
         };
 
         _hotkey.Pressed += () => _pet.ToggleTalk();

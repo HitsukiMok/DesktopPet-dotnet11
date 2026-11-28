@@ -28,6 +28,7 @@ public sealed partial class CliAgentBrain : IPetBrain
         _tool = tool;
         _persona = persona.Trim();
         Directory.CreateDirectory(_workDir);
+        SpeechToText.Warmup();
     }
 
     public string Name => _tool == "claude" ? "Claude Code" : "OpenCode";

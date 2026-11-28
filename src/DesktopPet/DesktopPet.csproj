@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -11,6 +11,7 @@
   <ItemGroup>
     <PackageReference Include="NAudio" Version="3.3.0" />
     <PackageReference Include="System.Speech" Version="11.0.0" />
+    <None Include="Audio\whisper_stt.py" Link="whisper_stt.py" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
