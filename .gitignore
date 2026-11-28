@@ -498,6 +498,7 @@ $RECYCLE.BIN/
 !/Assets/skins/README.md
 !/Assets/skins/teio/
 
-# Downloaded sound clips (not ours to redistribute)
+# Downloaded sound clips stay local, except the included blip
 /Assets/Sounds/*.mp3
 /Assets/Sounds/*.wav
+!/Assets/Sounds/blip.wav
